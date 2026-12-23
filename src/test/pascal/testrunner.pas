@@ -5,7 +5,8 @@ uses
   blaise.testing.runner.text,
   validator.checkdigit.tests,
   validator.code.tests,
-  validator.net.tests;
+  validator.net.tests,
+  validator.value.tests;
 
 begin
   Halt(RunAll());

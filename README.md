@@ -10,7 +10,8 @@ It is being built for [Pascal Server Pages](https://github.com/francescotinti/pa
 MIT licence. No dependencies besides Blaise's standard library.
 
 **Work in progress.** What is here today: check digits, codes (product numbers, ISBN, ISSN, ISIN, IBAN,
-payment cards) and network names (IP addresses, domains, e-mail, URLs). Numbers and dates come next.
+payment cards), network names (IP addresses, domains, e-mail, URLs), numbers, dates and times, texts with a
+shape. Italian and European codes come next.
 
 ## A validator
 
@@ -49,6 +50,9 @@ end.
 | `tld` | a name whose last part is not a top-level domain in use |
 | `scheme` | a URL without a scheme, or with one that is not accepted |
 | `port` | a port that is not a number from 1 to 65535 |
+| `min`, `max` | smaller than the smallest accepted value, larger than the largest |
+| `fraction` | decimals where a whole number is wanted, or more decimals than accepted |
+| `invalid` | written in the right shape, but it does not exist: the 31st of February, 25 o'clock |
 
 | Validator | Shared instance | Accepts | Value |
 |---|---|---|---|
@@ -103,6 +107,45 @@ Choices worth knowing:
   and a password before the host (`https://user:secret@host/`) are refused: it is how a link pretends to
   go elsewhere. `javascript:`, `data:` and `mailto:` are refused because they have no `://`.
 
+## Numbers, dates, texts with a shape
+
+These validators **convert** as well as check: the value of a right text is always in one plain form,
+the one a program and a database read, however the person wrote it.
+
+| Written | Validator | Value |
+|---|---|---|
+| `1.234.567` | `NewIntegerValidator(ItalianNumbers())` | `1234567` |
+| `1.234,50` | `NewDecimalValidator(ItalianNumbers())` | `1234.50` |
+| `12,5 %` | `NewPercentValidator(ItalianNumbers())` | `12.5` |
+| `€ 1.234,50` | `NewCurrencyValidator(ItalianNumbers(), '€ EUR', 2)` | `1234.50` |
+| `25/12/2026`, `5/3/2026` | `ItalianDateValidator()` | `2026-12-25`, `2026-03-05` |
+| `2026-12-25` | `IsoDateValidator()` | `2026-12-25` |
+| `8:05` | `TimeValidator()` | `08:05:00` |
+| `25/12/2026 18:05` | `ItalianDateTimeValidator()` | `2026-12-25T18:05:00` |
+
+**Numbers** (`validator.number`). Who calls says how numbers are written, with a `TNumberStyle`: nothing
+is taken from the machine. `ItalianNumbers()` (`1.234,5`), `EnglishNumbers()` (`1,234.5`),
+`PlainNumbers()` (`1234.5`), `EasyNumbers()` (comma or dot for the decimals, no thousands: what a form
+that does not want to argue takes), or your own: `TNumberStyle.Create('.', '''')` for `1'234.5`.
+Thousands separators, when written, must be in the right places (`12.34` is refused, not read as 1234).
+
+`TIntegerValidator.Create(name, style, min, max)` and
+`TDecimalValidator.Create(name, style, maxFraction, min, max, symbols)` take the limits; `Parse` gives the
+`Int64`. A decimal is checked and compared as text and never becomes a binary fraction: `0,10` stays
+`0.10`, of any length, and Blaise's `Numerics.Decimal` reads the value (`DecFromStr`).
+
+**Dates and times** (`validator.date`). `TDateValidator.Create(name, pattern, min, max)`: `d dd M MM yyyy
+H HH m mm s ss`, any other character for itself; one letter takes one or two digits, two letters want
+two. A date that is written right and does not exist (`31/02/2026`, `29/02/2027`) is `invalid`, not
+`format`. No names of months, no years of two digits, no time zones: nothing here looks at the clock.
+`Parse` gives year, month, day, hour, minute, second as numbers.
+
+**Texts with a shape** (`validator.regex`). `TRegexValidator.Create(name, pattern, caseSensitive,
+stepLimit)`: the whole text must match; `Groups(text)` gives what the groups caught. A pattern can be
+written so that some texts cost a time that doubles with every character; `Text.Regex` counts its steps
+and past the limit (`RegexStepLimit`, 100 000) the text is refused. That protects from a text sent by a
+stranger. A *pattern* sent by a stranger is another matter: do not compile one.
+
 ## Check digits
 
 `validator.checkdigit`: a `TCheckDigit` says whether a whole code is right and computes the check
@@ -153,4 +196,4 @@ The shared instances keep nothing between two calls: any number of threads can u
 
 ## Building
 
-    PASBUILD=/path/to/pasbuild BLAISE=/path/to/blaise ./build.sh      # expected: OK (42 tests)
+    PASBUILD=/path/to/pasbuild BLAISE=/path/to/blaise ./build.sh      # expected: OK (59 tests)

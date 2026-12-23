@@ -35,6 +35,13 @@ const
   { a URL without a scheme, or with one that is not accepted }
   FaultScheme = 'scheme';
   FaultPort = 'port';
+  { smaller than the smallest accepted value, larger than the largest }
+  FaultMin = 'min';
+  FaultMax = 'max';
+  { decimals where a whole number is wanted, or more decimals than accepted }
+  FaultFraction = 'fraction';
+  { written in the right shape, but it does not exist: the 31st of February, 25 o'clock }
+  FaultInvalid = 'invalid';
   FaultUnsupported = 'unsupported';
 
 type
