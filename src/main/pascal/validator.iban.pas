@@ -1,6 +1,10 @@
 (* IBAN, the international number of a bank account (ISO 13616): two letters of a country, two check
-   digits, then what the country decided. The table of the countries is the registry of SWIFT, as
-   listed by Apache Commons Validator on 2026-12-23: 89 countries. *)
+   digits, then what the country decided.
+
+   The table of the countries (89: country, length, shape) was derived by a script from the table in
+   IBANValidator.java of Apache Commons Validator (Apache License 2.0), as it was on 2026-12-23, which
+   in turn follows the IBAN registry of SWIFT. It is the one part of this library taken from their
+   source rather than written from the standards. *)
 unit validator.iban;
 
 interface

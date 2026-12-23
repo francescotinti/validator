@@ -2,8 +2,9 @@
 
 Validation routines for programs written in [Blaise](https://github.com/graemeg/blaise), on the model of
 [Apache Commons Validator](https://commons.apache.org/proper/commons-validator/) (its `routines` package):
-the list of routines and their test cases come from there, the code does not. It is not an official
-Blaise library.
+the list of routines and the design come from there, and the code is written anew, with one exception:
+the table of the IBAN countries was derived by a script from theirs (see [Sources](#sources)). It is
+not an official Blaise library.
 
 It is being built for [Pascal Server Pages](https://github.com/francescotinti/pascal-server-pages).
 MIT licence. No dependencies besides Blaise's standard library.
@@ -72,8 +73,7 @@ Order := TCodeValidator.Create('order', '([A-Z]{2})-(\d{6})', 8, 8, nil);
 Order.Validate(' AB-123456 ', Value);                  { '' and AB123456 }
 ```
 
-A card number that is right is a number written right: nothing says that the card exists. The table
-of the IBAN countries is the SWIFT registry as listed by Apache Commons Validator on 2026-12-23.
+A card number that is right is a number written right: nothing says that the card exists.
 
 ## Network names
 
@@ -139,6 +139,17 @@ Your own routine: a class from `TModulusCheckDigit` (a weight for each position,
 `TCheckDigit`.
 
 The shared instances keep nothing between two calls: any number of threads can use them.
+
+## Sources
+
+- [Apache Commons Validator](https://github.com/apache/commons-validator) (Apache License 2.0): the list of
+  the routines and the design by classes. **The table of the IBAN countries** in `validator.iban`
+  (country, length, shape: 89 rows) was derived by a script from the table in its `IBANValidator.java` as it
+  was on 2026-12-23; that table follows the IBAN registry of SWIFT. Nothing else was taken from its source.
+- The algorithms come from the standards (ISO 7064, ISO 13616, ISO 6166, RFC 3492, RFC 3986, RFC 4291,
+  RFC 5322) and the right values of the tests were checked against a second implementation.
+- The top-level domains are the list of [IANA](https://data.iana.org/TLD/tlds-alpha-by-domain.txt); the
+  countries are `iso3166.tab` of the tz database (public domain).
 
 ## Building
 
