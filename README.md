@@ -8,8 +8,8 @@ Blaise library.
 It is being built for [Pascal Server Pages](https://github.com/francescotinti/pascal-server-pages).
 MIT licence. No dependencies besides Blaise's standard library.
 
-**Work in progress.** What is here today: check digits and codes (product numbers, ISBN, ISSN, ISIN,
-IBAN, payment cards). Network names (addresses, domains, e-mail, URLs), numbers and dates come next.
+**Work in progress.** What is here today: check digits, codes (product numbers, ISBN, ISSN, ISIN, IBAN,
+payment cards) and network names (IP addresses, domains, e-mail, URLs). Numbers and dates come next.
 
 ## A validator
 
@@ -43,6 +43,11 @@ end.
 | `checkdigit` | the check digit does not agree with the rest: a typing mistake |
 | `country` | a country that does not exist or does not have this kind of code |
 | `brand` | a payment card of a brand that is not accepted |
+| `local` | the part before the @ of an e-mail address |
+| `host` | a host name that cannot be one |
+| `tld` | a name whose last part is not a top-level domain in use |
+| `scheme` | a URL without a scheme, or with one that is not accepted |
+| `port` | a port that is not a number from 1 to 65535 |
 
 | Validator | Shared instance | Accepts | Value |
 |---|---|---|---|
@@ -69,6 +74,34 @@ Order.Validate(' AB-123456 ', Value);                  { '' and AB123456 }
 
 A card number that is right is a number written right: nothing says that the card exists. The table
 of the IBAN countries is the SWIFT registry as listed by Apache Commons Validator on 2026-12-23.
+
+## Network names
+
+| Validator | Shared instances | Accepts | Value |
+|---|---|---|---|
+| `TInetAddressValidator` (`validator.inet`) | `InetAddressValidator()`, `Inet4Validator()`, `Inet6Validator()` | `192.0.2.1`, `2001:db8::1`, `::ffff:192.0.2.1`; no zone, no prefix | IPv6 in small letters |
+| `TDomainValidator` (`validator.domain`) | `DomainValidator()`, `LocalDomainValidator()` | `example.com`, `münchen.de`; the second also `localhost`, `server.lan` | ASCII, lowercase: `xn--mnchen-3ya.de` |
+| `TEmailValidator` (`validator.email`) | `EmailValidator()`, `LocalEmailValidator()` | `Name.Surname+tag@Example.com` | the name as written, the domain as above |
+| `TUrlValidator` (`validator.url`) | `UrlValidator()`, `LocalUrlValidator()` | `https://example.com:8443/path?query#fragment`, a host that is a name, an IPv4 address or `[IPv6]` | scheme and host lowered, the rest as written |
+
+What they say is that a name is **written right**: not that the domain exists, that somebody reads
+the mailbox or that the page answers. Nothing here opens a connection.
+
+Choices worth knowing:
+
+- **Top-level domains** come from the list of IANA, which is inside the library with its date
+  (`TldListVersion` in `validator.tlds`; today 1 435 names). The list grows: `tools/tlds.py` rewrites
+  the unit from a fresh copy, and `TDomainValidator.Create(False, True)` accepts a last label it does
+  not know, as long as it is made of letters.
+- **Letters outside ASCII** are accepted in domain names and turned into Punycode
+  (`validator.punycode`, RFC 3492). Capitals are lowered for Latin, Greek and Cyrillic. It is the
+  encoding, not the whole of IDNA: no normalisation of composed characters, no table of forbidden ones.
+- **E-mail**: before the @, letters, digits and the signs of RFC 5322 in pieces divided by single dots.
+  Not accepted, though the standards allow them: a part in quotes, letters outside ASCII before the @,
+  an address in brackets after it.
+- **URLs**: `http` and `https` unless you say otherwise (`TUrlValidator.Create('ftp sftp', nil)`). A name
+  and a password before the host (`https://user:secret@host/`) are refused: it is how a link pretends to
+  go elsewhere. `javascript:`, `data:` and `mailto:` are refused because they have no `://`.
 
 ## Check digits
 
@@ -109,4 +142,4 @@ The shared instances keep nothing between two calls: any number of threads can u
 
 ## Building
 
-    PASBUILD=/path/to/pasbuild BLAISE=/path/to/blaise ./build.sh      # expected: OK (27 tests)
+    PASBUILD=/path/to/pasbuild BLAISE=/path/to/blaise ./build.sh      # expected: OK (42 tests)

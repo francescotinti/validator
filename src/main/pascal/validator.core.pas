@@ -26,6 +26,15 @@ const
   FaultCountry = 'country';
   { a payment card of a brand that is not accepted }
   FaultBrand = 'brand';
+  { the part before the @ of an e-mail address }
+  FaultLocalPart = 'local';
+  { a host name that cannot be one }
+  FaultHost = 'host';
+  { a name whose last part is not a top-level domain in use }
+  FaultTld = 'tld';
+  { a URL without a scheme, or with one that is not accepted }
+  FaultScheme = 'scheme';
+  FaultPort = 'port';
   FaultUnsupported = 'unsupported';
 
 type
