@@ -226,6 +226,9 @@ The shared instances keep nothing between two calls: any number of threads can u
   was on 2026-12-23; that table follows the IBAN registry of SWIFT. Nothing else was taken from its source.
 - The algorithms come from the standards (ISO 7064, ISO 13616, ISO 6166, RFC 3492, RFC 3986, RFC 4291,
   RFC 5322) and the right values of the tests were checked against a second implementation.
+- [python-stdnum](https://arthurdejong.org/python-stdnum/) (LGPL) was the second implementation for the
+  Italian codes and the VAT numbers of the Union: it was run, not copied. One thing was learnt by reading
+  it: the Maltese weights (`3 4 6 7 8 9 10 1`, modulus 37), which had been written wrong from memory.
 - The top-level domains are the list of [IANA](https://data.iana.org/TLD/tlds-alpha-by-domain.txt); the
   countries are `iso3166.tab` of the tz database (public domain).
 
