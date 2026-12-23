@@ -165,11 +165,11 @@ VAT number (*partita IVA*): eleven digits, the tax office, the check digit. The 
 from 00010 to 98168. None of them says that the town, the company or the postcode exists.
 
 **VAT numbers of the Union** (`validator.eu`), with the prefixes of VIES (`EL` for Greece, `XI` for
-Northern Ireland). The shape is known for all 27 countries and Northern Ireland; the check digits are
-computed for Austria, Belgium, Germany, Denmark, Estonia, Greece, Finland, Croatia, Hungary, Italy,
-Luxembourg, Malta, Poland, Portugal and Slovenia (`EuVatCheckedCountries`). **For the other countries a
-number of the right shape is accepted.** Whether a number is registered is a question for VIES, over the
-network: nothing here asks it.
+Northern Ireland). For all 27 countries and Northern Ireland it knows the shape of the number and computes
+its check digits; where the number of a person holds a date of birth (Bulgaria, Czech Republic, Latvia,
+Slovakia) the date must exist. Not accepted: the eleven-character numbers of the British government
+offices (`GD8888…`, `HA8888…`). Whether a number is registered is a question for VIES, over the network:
+nothing here asks it.
 
 **Telephone numbers** (`validator.phone`): the international form, E.164. A plus or two zeros, the prefix
 of the country, 8 to 15 digits in all; the value is the form to keep and to dial. It does not know which
@@ -177,9 +177,9 @@ prefixes exist nor how long the numbers of a country are. A number without the p
 a default was given (`TPhoneValidator.Create('39')`): that is put in front of the number as it is, which
 is right for Italy (the zero of a land line stays) and wrong where the first zero goes away from abroad.
 
-Italian codes and the numbers of the fifteen checked countries were compared with
-[python-stdnum](https://arthurdejong.org/python-stdnum/) on 122 000 generated numbers before the tests
-were written: the same answer on every one.
+Italian codes and VAT numbers were compared with
+[python-stdnum](https://arthurdejong.org/python-stdnum/) on 210 000 generated numbers (for thirteen
+countries 19 000 of them right, found by trying every check character): the same answer on every one.
 
 ## Check digits
 
@@ -227,8 +227,11 @@ The shared instances keep nothing between two calls: any number of threads can u
 - The algorithms come from the standards (ISO 7064, ISO 13616, ISO 6166, RFC 3492, RFC 3986, RFC 4291,
   RFC 5322) and the right values of the tests were checked against a second implementation.
 - [python-stdnum](https://arthurdejong.org/python-stdnum/) (LGPL) was the second implementation for the
-  Italian codes and the VAT numbers of the Union: it was run, not copied. One thing was learnt by reading
-  it: the Maltese weights (`3 4 6 7 8 9 10 1`, modulus 37), which had been written wrong from memory.
+  Italian codes and the VAT numbers of the Union: it was run, not copied. Two things were learnt by reading
+  it: the Maltese weights (`3 4 6 7 8 9 10 1`, modulus 37), which had been written wrong from memory, and
+  the rules of Bulgaria, Cyprus, the Czech Republic, Spain, France, Ireland, Lithuania, Latvia, the
+  Netherlands, Romania, Sweden, Slovakia and Northern Ireland (weights, moduli, which numbers hold a date
+  of birth): the code here is written anew from those rules.
 - The top-level domains are the list of [IANA](https://data.iana.org/TLD/tlds-alpha-by-domain.txt); the
   countries are `iso3166.tab` of the tz database (public domain).
 
